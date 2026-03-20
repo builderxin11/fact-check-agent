@@ -1,0 +1,85 @@
+Project: AI Fact-Checking Chrome Extension MVP
+1. Project Overview & Objectives
+
+Goal: Build a Chrome Extension to reduce the friction of verifying AI-generated content (hallucinations).
+
+Target User Flow: User highlights suspicious text on any web page (e.g., ChatGPT/Claude UI) -> Clicks a floating "Verify" button -> Chrome Side Panel opens -> Displays verification progress -> Shows results (Supported/Refuted/Unverified) with clickable source links.
+
+Core Features:
+
+Sentence-level Verification: Fast verification for a single highlighted sentence.
+
+Document-level Verification (Future-proofing): Ability to process a large chunk of AI text by breaking it down into multiple claims concurrently.
+
+2. System Architecture & Tech Stack
+
+Frontend: Chrome Extension (Manifest V3)
+
+No API keys stored locally.
+
+Backend: Serverless AI Agent
+
+Infrastructure: AWS Lambda + API Gateway (RESTful API or SSE/WebSockets for streaming).
+
+Language/Framework: Python (FastAPI or native Lambda Handler).
+
+External APIs:
+
+LLM API (OpenAI / Anthropic)
+
+Search API (Tavily / Google Search)
+
+3. Frontend Specs (Chrome Extension MV3)
+
+Content Script:
+
+Listen to text selection (window.getSelection()).
+
+Inject a lightweight, non-intrusive floating "Verify" Tooltip UI near the selected text.
+
+Send the highlighted Text Snippet to the Background Script.
+
+Background Script (Service Worker):
+
+Act as a message router.
+
+Trigger the chrome.sidePanel.open() API.
+
+Execute fetch() to send the payload to the AWS Backend endpoint.
+
+Side Panel UI:
+
+Display a loading skeleton or streaming progress (e.g., "Extracting claims...", "Searching web...").
+
+Render the structured JSON response: Claims, Truthfulness Score, and Citation Links.
+
+4. Backend Specs (Agentic Workflow on AWS)
+The backend acts as an autonomous AI Agent performing a RAG + CoVe (Chain of Verification) workflow:
+
+Step 1: Claim Extraction. Use a fast/cheap LLM (e.g., Haiku/4o-mini) to parse the raw text snippet into 1-N discrete, verifiable Factual Claims.
+
+Step 2: Map-Reduce / Fan-out. For Document-level text, execute the following steps concurrently for each claim.
+
+Step 3: External Grounding. Generate a search query for the claim and call the Search API (e.g., Tavily) to retrieve real-time context.
+
+Step 4: Cross-Verification. Pass the Original Claim + Retrieved Context to a reasoning LLM.
+
+Step 5: Structured Output. The LLM must output a JSON object containing:
+
+claim: The extracted statement.
+
+status: Enum [Supported, Refuted, Unverified].
+
+reasoning: A brief 1-2 sentence explanation.
+
+sources: Array of URLs used for the verification.
+
+5. Implementation Phases for AI Agent
+
+Phase 1: Setup Chrome Extension boilerplate (Manifest V3, Content Script, Side Panel, Background Script) with a dummy console.log and hardcoded UI rendering.
+
+Phase 2: Build a local Python FastAPI mock server returning static JSON to test end-to-end frontend-backend communication.
+
+Phase 3: Implement the Agent Pipeline in Python (Claim Extraction -> Search -> Verification).
+
+Phase 4: Deploy backend to AWS Lambda/API Gateway and integrate with the live Extension.

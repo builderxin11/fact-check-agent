@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fact Checker</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header class="header">
+        <h1>Fact Checker</h1>
+      </header>
+
+      <div id="empty-state" class="empty-state">
+        <p>Highlight text on any webpage and click <strong>Verify</strong> to check its accuracy.</p>
+      </div>
+
+      <div id="loading-state" class="loading-state hidden">
+        <div class="loading-steps">
+          <div class="step active">Extracting claims...</div>
+          <div class="step">Searching web...</div>
+          <div class="step">Verifying facts...</div>
+        </div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+      </div>
+
+      <div id="result-state" class="result-state hidden">
+        <div id="original-text" class="original-text"></div>
+        <div id="summary" class="summary"></div>
+        <div id="claims-container" class="claims-container"></div>
+        <div id="processing-time" class="processing-time"></div>
+      </div>
+    </div>
+
+    <script src="../shared/constants.js"></script>
+    <script src="sidepanel.js"></script>
+  </body>
+</html>
