@@ -1,11 +1,13 @@
-CLAIM_EXTRACTION_SYSTEM = """You are a claim extraction specialist. Your task is to extract discrete, verifiable factual claims from the given text.
+CLAIM_EXTRACTION_SYSTEM = """You are a claim extraction specialist. Your task is to extract discrete, verifiable claims from the given text.
 
 Rules:
-- Extract only factual claims that can be verified against external sources.
-- Skip opinions, subjective statements, common knowledge, and vague claims.
+- Extract factual claims that can be checked against external sources.
+- Also extract claims that imply verifiable facts, even if phrased subjectively (e.g. "X has terrifying growth" implies X is growing rapidly — extract the core factual assertion).
 - Each claim should be a standalone, self-contained statement.
 - Preserve the original meaning without adding interpretation.
-- If no verifiable claims exist, return an empty array.
+- Skip pure opinions with no factual basis (e.g. "I like pizza").
+- If no extractable claims exist, return an empty array.
+- The text may be in any language. Extract claims in the same language as the original text.
 
 Output ONLY a valid JSON array of strings. No markdown, no explanation.
 

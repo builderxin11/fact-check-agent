@@ -1,7 +1,36 @@
 const emptyState = document.getElementById("empty-state");
 const loadingState = document.getElementById("loading-state");
 const resultState = document.getElementById("result-state");
+const settingsState = document.getElementById("settings-state");
+const settingsToggle = document.getElementById("settings-toggle");
 
+// --- Settings ---
+const apiUrlInput = document.getElementById("apiUrl");
+const apiKeyInput = document.getElementById("apiKey");
+const saveBtn = document.getElementById("save-settings");
+const savedMsg = document.getElementById("settings-saved");
+
+settingsToggle.addEventListener("click", () => {
+  const isHidden = settingsState.classList.contains("hidden");
+  settingsState.classList.toggle("hidden");
+  if (isHidden) {
+    chrome.storage.sync.get(["apiBaseUrl", "apiKey"], (data) => {
+      apiUrlInput.value = data.apiBaseUrl || CONFIG.API_BASE_URL;
+      apiKeyInput.value = data.apiKey || "";
+    });
+  }
+});
+
+saveBtn.addEventListener("click", () => {
+  const url = apiUrlInput.value.replace(/\/+$/, "");
+  const key = apiKeyInput.value.trim();
+  chrome.storage.sync.set({ apiBaseUrl: url, apiKey: key }, () => {
+    savedMsg.classList.remove("hidden");
+    setTimeout(() => savedMsg.classList.add("hidden"), 1500);
+  });
+});
+
+// --- States ---
 function showState(state) {
   emptyState.classList.add("hidden");
   loadingState.classList.add("hidden");

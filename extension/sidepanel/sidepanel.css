@@ -23,10 +23,86 @@ body {
   border-bottom: 1px solid #e5e7eb;
 }
 
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
 .header h1 {
   font-size: 18px;
   font-weight: 600;
   color: #111827;
+}
+
+.settings-toggle {
+  background: none;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 16px;
+  cursor: pointer;
+  color: #6b7280;
+}
+
+.settings-toggle:hover {
+  background: #f3f4f6;
+}
+
+/* Settings */
+.settings-state {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 14px;
+  margin-bottom: 16px;
+}
+
+.settings-state .field {
+  margin-bottom: 10px;
+}
+
+.settings-state label {
+  display: block;
+  font-weight: 500;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.settings-state input {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.settings-state input:focus {
+  outline: none;
+  border-color: #1a73e8;
+}
+
+.save-btn {
+  width: 100%;
+  padding: 7px;
+  background: #1a73e8;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.save-btn:hover {
+  background: #1557b0;
+}
+
+.settings-saved {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #059669;
+  text-align: center;
 }
 
 /* States */

@@ -10,7 +10,21 @@
     <div class="container">
       <header class="header">
         <h1>Fact Checker</h1>
+        <button id="settings-toggle" class="settings-toggle" title="Settings">&#9881;</button>
       </header>
+
+      <div id="settings-state" class="settings-state hidden">
+        <div class="field">
+          <label for="apiUrl">API Base URL</label>
+          <input type="url" id="apiUrl" />
+        </div>
+        <div class="field">
+          <label for="apiKey">API Key</label>
+          <input type="password" id="apiKey" placeholder="Leave empty if not required" />
+        </div>
+        <button id="save-settings" class="save-btn">Save</button>
+        <div class="settings-saved hidden" id="settings-saved">Saved!</div>
+      </div>
 
       <div id="empty-state" class="empty-state">
         <p>Highlight text on any webpage and click <strong>Verify</strong> to check its accuracy.</p>

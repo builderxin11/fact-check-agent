@@ -7,7 +7,6 @@ version = 0.1
 stack_name = "fact-checker-api"
 resolve_s3 = true
 s3_prefix = "fact-checker-api"
-region = "us-east-1"
 capabilities = "CAPABILITY_IAM"
 confirm_changeset = true
 disable_rollback = true

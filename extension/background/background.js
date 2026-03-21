@@ -1,6 +1,6 @@
 importScripts("../shared/constants.js", "../shared/api.js");
 
-// Enable side panel to open on action click
+// Click extension icon → open side panel
 chrome.sidePanel
   .setPanelBehavior({ openPanelOnActionClick: true })
   .catch(console.error);
@@ -13,18 +13,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 });
 
 async function handleVerify(payload, tab) {
-  // Set loading state and open side panel
+  // Set loading state — side panel reads this on open
   await chrome.storage.session.set({
     verifyPayload: payload,
     verifyStatus: "loading",
     verifyResult: null,
   });
-
-  try {
-    await chrome.sidePanel.open({ windowId: tab.windowId });
-  } catch (err) {
-    console.error("Failed to open side panel:", err);
-  }
 
   // Call the backend API
   try {

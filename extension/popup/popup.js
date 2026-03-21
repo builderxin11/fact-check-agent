@@ -5,7 +5,7 @@ const statusEl = document.getElementById("status");
 
 // Load saved settings on open
 chrome.storage.sync.get(["apiBaseUrl", "apiKey"], (data) => {
-  apiUrlInput.value = data.apiBaseUrl || "http://localhost:8000";
+  apiUrlInput.value = data.apiBaseUrl || CONFIG.API_BASE_URL;
   apiKeyInput.value = data.apiKey || "";
 });
 

@@ -37,15 +37,17 @@ Globals:
 Resources:
   FactCheckerFunction:
     Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: makefile
     Properties:
       Handler: fact_checker.lambda_handler.handler
       CodeUri: ../
       Description: Fact Checker API Lambda function
       Architectures:
-        - arm64
+        - x86_64
       Environment:
         Variables:
-          PYTHONPATH: /var/task/src
+          PYTHONPATH: /var/task
           FACTCHECK_AWS_REGION: !Ref AwsRegionName
           FACTCHECK_TAVILY_API_KEY: !Ref TavilyApiKey
           FACTCHECK_BEDROCK_CLAIM_EXTRACTION_MODEL: !Ref BedrockExtractionModel
