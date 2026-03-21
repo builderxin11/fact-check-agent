@@ -1,3 +1,5 @@
+importScripts("../shared/constants.js", "../shared/api.js");
+
 // Enable side panel to open on action click
 chrome.sidePanel
   .setPanelBehavior({ openPanelOnActionClick: true })
@@ -11,93 +13,43 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 });
 
 async function handleVerify(payload, tab) {
-  // Store the text for the side panel to read
+  // Set loading state and open side panel
   await chrome.storage.session.set({
     verifyPayload: payload,
     verifyStatus: "loading",
     verifyResult: null,
   });
 
-  // Open the side panel
   try {
     await chrome.sidePanel.open({ windowId: tab.windowId });
   } catch (err) {
     console.error("Failed to open side panel:", err);
   }
 
-  // Phase 1: Return hardcoded mock data
-  // Phase 2+: This will be replaced with a real API call
-  const mockResult = getMockResult(payload.text);
+  // Call the backend API
+  try {
+    const result = await verifyText(payload.text, payload.sourceUrl);
 
-  await chrome.storage.session.set({
-    verifyStatus: "done",
-    verifyResult: mockResult,
-  });
+    await chrome.storage.session.set({
+      verifyStatus: "done",
+      verifyResult: result,
+    });
 
-  // Notify side panel of the result
-  chrome.runtime.sendMessage({
-    action: "verification_result",
-    payload: mockResult,
-  });
-}
+    chrome.runtime.sendMessage({
+      action: "verification_result",
+      payload: result,
+    });
+  } catch (err) {
+    console.error("Verification failed:", err);
 
-function getMockResult(text) {
-  return {
-    id: crypto.randomUUID(),
-    original_text: text,
-    source_url: null,
-    claims: [
-      {
-        id: crypto.randomUUID(),
-        claim: "This is a sample extracted claim from the highlighted text.",
-        status: "Supported",
-        confidence: 0.92,
-        reasoning:
-          "Multiple reliable sources confirm this information is accurate.",
-        sources: [
-          {
-            title: "Wikipedia - Example Article",
-            url: "https://en.wikipedia.org/wiki/Example",
-            snippet: "This is a supporting excerpt from the source...",
-          },
-        ],
-      },
-      {
-        id: crypto.randomUUID(),
-        claim: "Another factual claim extracted for demonstration purposes.",
-        status: "Refuted",
-        confidence: 0.87,
-        reasoning:
-          "Available evidence contradicts this claim. The actual figure differs significantly.",
-        sources: [
-          {
-            title: "Nature - Research Paper",
-            url: "https://www.nature.com/articles/example",
-            snippet: "According to the study, the correct value is...",
-          },
-          {
-            title: "Reuters Fact Check",
-            url: "https://www.reuters.com/fact-check/example",
-            snippet: "This claim has been rated as false by multiple...",
-          },
-        ],
-      },
-      {
-        id: crypto.randomUUID(),
-        claim: "A third claim that could not be verified with available data.",
-        status: "Unverified",
-        confidence: 0.45,
-        reasoning:
-          "Insufficient evidence found to confirm or deny this claim.",
-        sources: [],
-      },
-    ],
-    summary: {
-      total_claims: 3,
-      supported: 1,
-      refuted: 1,
-      unverified: 1,
-    },
-    processing_time_ms: 2340,
-  };
+    await chrome.storage.session.set({
+      verifyStatus: "error",
+      verifyResult: null,
+    });
+
+    chrome.runtime.sendMessage({
+      action: "verification_error",
+      payload: { message: err.message },
+    });
+  }
 }
