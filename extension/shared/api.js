@@ -1,9 +1,23 @@
+async function getApiSettings() {
+  const data = await chrome.storage.sync.get(["apiBaseUrl", "apiKey"]);
+  return {
+    baseUrl: data.apiBaseUrl || CONFIG.API_BASE_URL,
+    apiKey: data.apiKey || "",
+  };
+}
+
 async function verifyText(text, sourceUrl) {
-  const url = `${CONFIG.API_BASE_URL}${CONFIG.API_VERIFY_ENDPOINT}`;
+  const { baseUrl, apiKey } = await getApiSettings();
+  const url = `${baseUrl}${CONFIG.API_VERIFY_ENDPOINT}`;
+
+  const headers = { "Content-Type": "application/json" };
+  if (apiKey) {
+    headers["x-api-key"] = apiKey;
+  }
 
   const response = await fetch(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers,
     body: JSON.stringify({
       text: text,
       source_url: sourceUrl || null,

@@ -10,3 +10,9 @@ s3_prefix = "fact-checker-api"
 region = "us-east-1"
 capabilities = "CAPABILITY_IAM"
 confirm_changeset = true
+disable_rollback = true
+parameter_overrides = "AwsRegionName=\"us-east-1\" BedrockExtractionModel=\"us.anthropic.claude-haiku-4-5-20251001-v1:0\" BedrockVerificationModel=\"us.anthropic.claude-sonnet-4-6\" CorsAllowedOrigins=\"[\\\"*\\\"]\""
+image_repositories = []
+
+[default.global.parameters]
+region = "us-east-1"

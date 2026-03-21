@@ -12,6 +12,9 @@ class Settings(BaseSettings):
     # Tavily
     tavily_api_key: str = ""
 
+    # Auth
+    api_key: str = ""  # If set, requests must include x-api-key header
+
     # App
     log_level: str = "INFO"
     cors_allowed_origins: list[str] = ["*"]
