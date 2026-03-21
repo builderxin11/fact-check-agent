@@ -43,4 +43,3 @@ extension/*.zip
 
 # AWS
 .aws-sam/
-samconfig.toml
