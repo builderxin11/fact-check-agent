@@ -1,15 +1,21 @@
 (() => {
   let tooltip = null;
+  let cachedText = "";
+  let cachedUrl = "";
 
   function removeTooltip() {
     if (tooltip) {
       tooltip.remove();
       tooltip = null;
     }
+    cachedText = "";
   }
 
-  function createTooltip(x, y) {
+  function createTooltip(x, y, selectedText) {
     removeTooltip();
+
+    cachedText = selectedText;
+    cachedUrl = window.location.href;
 
     tooltip = document.createElement("div");
     tooltip.id = "fact-checker-tooltip";
@@ -19,18 +25,22 @@
     tooltip.style.left = `${x}px`;
     tooltip.style.top = `${y + window.scrollY + 8}px`;
 
+    tooltip.addEventListener("mousedown", (e) => {
+      // Prevent this click from clearing the selection
+      e.preventDefault();
+    });
+
     tooltip.addEventListener("click", (e) => {
       e.stopPropagation();
       e.preventDefault();
 
-      const selectedText = window.getSelection().toString().trim();
-      if (!selectedText) return;
+      if (!cachedText) return;
 
       chrome.runtime.sendMessage({
         action: MESSAGES.VERIFY_TEXT,
         payload: {
-          text: selectedText,
-          sourceUrl: window.location.href,
+          text: cachedText,
+          sourceUrl: cachedUrl,
         },
       });
 
@@ -54,7 +64,7 @@
 
     const range = selection.getRangeAt(0);
     const rect = range.getBoundingClientRect();
-    createTooltip(rect.left + rect.width / 2 - 35, rect.bottom);
+    createTooltip(rect.left + rect.width / 2 - 35, rect.bottom, selectedText);
   });
 
   // Dismiss tooltip when clicking elsewhere
